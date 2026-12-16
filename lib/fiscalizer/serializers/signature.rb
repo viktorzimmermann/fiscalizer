@@ -1,6 +1,11 @@
 class Fiscalizer
   module Serializers
     class Signature
+      # FINA rejects RSA-SHA1 signatures in production from 1.1.2027
+      # (Tehnicka specifikacija v2.7, NN 97/26); RSA-SHA256 is accepted since 1.5.2026.
+      SIGNATURE_METHOD = 'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256'
+      DIGEST_METHOD = 'http://www.w3.org/2001/04/xmlenc#sha256'
+
       def initialize(xml, reference, public_key, cert_issuer)
         @xml = xml
         @reference = reference
@@ -23,13 +28,13 @@ class Fiscalizer
       def add_signed_info
         xml.SignedInfo do
           xml.CanonicalizationMethod('Algorithm' => 'http://www.w3.org/2001/10/xml-exc-c14n#')
-          xml.SignatureMethod('Algorithm' => 'http://www.w3.org/2000/09/xmldsig#rsa-sha1')
+          xml.SignatureMethod('Algorithm' => SIGNATURE_METHOD)
           xml.Reference('URI' => reference) do
             xml.Transforms do
               xml.Transform('Algorithm' => 'http://www.w3.org/2000/09/xmldsig#enveloped-signature')
               xml.Transform('Algorithm' => 'http://www.w3.org/2001/10/xml-exc-c14n#')
             end
-            xml.DigestMethod('Algorithm' => 'http://www.w3.org/2000/09/xmldsig#sha1')
+            xml.DigestMethod('Algorithm' => DIGEST_METHOD)
             xml.DigestValue
           end
         end

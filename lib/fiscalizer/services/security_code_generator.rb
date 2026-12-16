@@ -17,8 +17,9 @@ class Fiscalizer
       Digest::MD5.hexdigest(signed_code)
     end
 
+    # ZKI = MD5(RSA-SHA256 signature), Tehnicka specifikacija v2.7, chapter 12.
     def signed_code
-      OpenSSL::PKey::RSA.new(private_key).sign(OpenSSL::Digest::SHA1.new, unsigned_code)
+      OpenSSL::PKey::RSA.new(private_key).sign(OpenSSL::Digest::SHA256.new, unsigned_code)
     end
 
     def unsigned_code
